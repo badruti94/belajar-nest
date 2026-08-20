@@ -1,0 +1,26 @@
+###
+GET http://localhost:3000/users HTTP/1.1
+
+###
+GET http://localhost:3000/users/2 HTTP/1.1
+
+###
+GET http://localhost:3000/users/search?name=Andi&limit=2 HTTP/1.1
+
+###
+POST http://localhost:3000/users HTTP/1.1
+Content-Type: application/json
+
+{
+    "name": "Maudy Sukaiga",
+    "role": "OP Warnet"
+}
+
+###
+PUT http://localhost:3000/users/3 HTTP/1.1
+Content-Type: application/json
+
+{
+    "name": "Maudy Sukaiga",
+    "role": "Ex-Idol"
+}
