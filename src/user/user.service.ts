@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 
 @Injectable()
@@ -13,7 +13,11 @@ export class UserService {
   }
 
   findById(id: number) {
-    return this.users.filter((user) => user.id === id)[0];
+    const user = this.users.find((user) => user.id === id);
+    if (!user)
+      throw new NotFoundException(`User dengan ID ${id} tidak ditemukan.`);
+
+    return user;
   }
 
   create(dto: CreateUserDto) {
@@ -28,6 +32,9 @@ export class UserService {
 
   update(id: number, dto: CreateUserDto) {
     const index = this.users.findIndex((user) => user.id === id);
+    if (index === -1)
+      throw new NotFoundException(`User dengan ID ${id} tidak ditemukan.`);
+
     const oldUser = this.users[index];
     const updatedUser = {
       ...oldUser,

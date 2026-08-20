@@ -1,6 +1,17 @@
-import { Body, Controller, Get, Param, Post, Put, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  Post,
+  Put,
+  Query,
+  UsePipes,
+} from '@nestjs/common';
 import { UserService } from './user.service';
-import { CreateUserDto } from './dto/create-user.dto';
+import * as createUserDto from './dto/create-user.dto';
+import { ZodValidationPipe } from 'src/common/pipes/zod-validation.pipe';
 
 @Controller('users')
 export class UserController {
@@ -17,17 +28,22 @@ export class UserController {
   }
 
   @Get(':id')
-  getUserById(@Param('id') id: string) {
-    return this.userService.findById(Number(id));
+  getUserById(@Param('id', ParseIntPipe) id: number) {
+    return this.userService.findById(id);
   }
 
   @Post()
-  createUser(@Body() dto: CreateUserDto) {
+  @UsePipes(new ZodValidationPipe(createUserDto.createUserSchema))
+  createUser(@Body() dto: createUserDto.CreateUserDto) {
     return this.userService.create(dto);
   }
 
   @Put(':id')
-  updateUser(@Param('id') id: string, @Body() dto: CreateUserDto) {
-    return this.userService.update(Number(id), dto);
+  updateUser(
+    @Param('id', ParseIntPipe) id: number,
+    @Body(new ZodValidationPipe(createUserDto.createUserSchema))
+    dto: createUserDto.CreateUserDto,
+  ) {
+    return this.userService.update(id, dto);
   }
 }

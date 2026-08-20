@@ -2,7 +2,7 @@
 GET http://localhost:3000/users HTTP/1.1
 
 ###
-GET http://localhost:3000/users/2 HTTP/1.1
+GET http://localhost:3000/users/299 HTTP/1.1
 
 ###
 GET http://localhost:3000/users/search?name=Andi&limit=2 HTTP/1.1
