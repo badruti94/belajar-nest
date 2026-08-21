@@ -1,21 +1,37 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   ParseIntPipe,
   Post,
   Put,
   Query,
+  Request,
+  UseGuards,
   UsePipes,
 } from '@nestjs/common';
 import { UserService } from './user.service';
 import * as createUserDto from './dto/create-user.dto';
 import { ZodValidationPipe } from 'src/common/pipes/zod-validation.pipe';
+import { JwtAuthGuard } from 'src/auth/jwt-auth.guard';
+import { Roles } from 'src/common/decorators/roles.decorator';
+import { RolesGuard } from 'src/common/guards/roles.guard';
+import * as auth from 'src/common/interface/auth';
 
 @Controller('users')
 export class UserController {
   constructor(private readonly userService: UserService) {}
+
+  @Get('me')
+  @UseGuards(JwtAuthGuard)
+  getProfile(@Request() req: auth.RequestWithUser) {
+    return {
+      message: 'Ini data profilmu',
+      user: req.user,
+    };
+  }
 
   @Get()
   getAllUsers() {
@@ -45,5 +61,12 @@ export class UserController {
     dto: createUserDto.CreateUserDto,
   ) {
     return this.userService.update(id, dto);
+  }
+
+  @Delete(':id')
+  @Roles(['admin'])
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  deleteUser(@Param('id') id: string) {
+    return { message: `User ID ${id} berhasil dihapus` };
   }
 }
