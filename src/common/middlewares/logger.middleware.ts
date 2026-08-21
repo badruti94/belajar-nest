@@ -1,10 +1,15 @@
-import { Injectable, Logger, NestMiddleware } from '@nestjs/common';
-import { NextFunction, Request, Response } from 'express';
+import { Inject, Injectable, NestMiddleware } from '@nestjs/common';
+import { NextFunction, Response } from 'express';
 import { RequestWithRequestId } from '../interface/middlewares';
+import { WINSTON_MODULE_PROVIDER } from 'nest-winston';
+import { Logger } from 'winston';
 
 @Injectable()
 export class LoggerMiddleware implements NestMiddleware {
-  private readonly logger = new Logger('HTTP');
+  // private readonly logger = new Logger('HTTP');
+  constructor(
+    @Inject(WINSTON_MODULE_PROVIDER) private readonly logger: Logger,
+  ) {}
 
   use(req: RequestWithRequestId, res: Response, next: NextFunction) {
     const { method, originalUrl } = req;
@@ -14,9 +19,13 @@ export class LoggerMiddleware implements NestMiddleware {
       const { statusCode } = res;
       const responseTime = Date.now() - startTime;
 
-      this.logger.log(
-        `Request-Id: ${req.requestId} [${method}] ${originalUrl} ${statusCode} - ${responseTime}ms`,
-      );
+      this.logger.info('HTTP Request', {
+        statusCode: statusCode,
+        durationMs: responseTime,
+        requestId: req.requestId,
+        method,
+        path: originalUrl,
+      });
     });
 
     next();
