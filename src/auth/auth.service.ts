@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  Inject,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -7,6 +8,7 @@ import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
+import { ClientProxy } from '@nestjs/microservices';
 
 @Injectable()
 export class AuthService {
@@ -20,7 +22,10 @@ export class AuthService {
     },
   ];
 
-  constructor(private readonly jwtService: JwtService) {}
+  constructor(
+    @Inject('NOTIFICATION_SERVICE') private readonly client: ClientProxy,
+    private readonly jwtService: JwtService,
+  ) {}
 
   register(dto: RegisterDto) {
     const existingUser = this.users.find((u) => u.email === dto.email);
@@ -36,6 +41,12 @@ export class AuthService {
       role: dto.role || 'user',
     };
     this.users.push(newUser);
+
+    this.client.emit('send_welcome_email', {
+      to: newUser.email,
+      name: newUser.name,
+      subject: 'Selamat Datang di Aplikasi kami!',
+    });
 
     return { message: 'Registrasi berhasil', userId: newUser.id };
   }
