@@ -15,6 +15,9 @@ describe('AppController (e2e)', () => {
     app = moduleFixture.createNestApplication();
     await app.init();
   });
+  afterAll(async () => {
+    await app.close();
+  });
 
   it('/ (GET)', () => {
     return request(app.getHttpServer())
@@ -23,7 +26,22 @@ describe('AppController (e2e)', () => {
       .expect('Hello World!');
   });
 
-  afterEach(async () => {
-    await app.close();
+  describe('/users', () => {
+    describe('GET /users', () => {
+      it('should return status 200 and array data', async () => {
+        return request(app.getHttpServer())
+          .get('/users')
+          .expect(200)
+          .expect((res) => {
+            expect(Array.isArray(res.body)).toBe(true);
+          });
+      });
+    });
+
+    describe('GET /users/9999', () => {
+      it('should return status 404 when ID not found', async () => {
+        return request(app.getHttpServer()).get('/users/9999').expect(404);
+      });
+    });
   });
 });
