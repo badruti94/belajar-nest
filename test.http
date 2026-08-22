@@ -34,7 +34,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsImVtYWlsI
 GET http://localhost:3000/users HTTP/1.1
 
 ###
-GET http://localhost:3000/users/299 HTTP/1.1
+GET http://localhost:3000/users/1 HTTP/1.1
 
 ###
 GET http://localhost:3000/users/search?name=Andi&limit=2 HTTP/1.1
@@ -44,8 +44,10 @@ POST http://localhost:3000/users HTTP/1.1
 Content-Type: application/json
 
 {
-    "name": "Maudy Sukaiga",
-    "role": "OP Warnet"
+    "name": "Rena Anggraeni",
+    "email": "rena@maha5.id",
+    "password": "password",
+    "role": "admin"
 }
 
 ###

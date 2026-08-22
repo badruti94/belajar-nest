@@ -1,5 +1,14 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
+import { PrismaService } from 'src/prisma/prisma.service';
+import * as bcrypt from 'bcrypt';
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import { Cache } from 'cache-manager';
 
 @Injectable()
 export class UserService {
@@ -8,39 +17,93 @@ export class UserService {
     { id: 2, name: 'Lumi Celestia', role: 'Manusia' },
   ];
 
-  findAll() {
-    return this.users;
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject(CACHE_MANAGER) private readonly cacheManager: Cache,
+  ) {}
+
+  async findAll() {
+    return await this.prisma.user.findMany({
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        createdAt: true,
+      },
+    });
   }
 
-  findById(id: number) {
-    const user = this.users.find((user) => user.id === id);
+  async findById(id: number) {
+    const cacheKey = `user:${id}`;
+
+    const cachedUser = await this.cacheManager.get(cacheKey);
+    if (cachedUser) {
+      console.log(`[REDIS CACHE HIT] User ID ${id}`);
+      return cachedUser;
+    }
+    const user = await this.prisma.user.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+      },
+    });
+
     if (!user)
       throw new NotFoundException(`User dengan ID ${id} tidak ditemukan.`);
 
+    await this.cacheManager.set(cacheKey, user, 300000);
     return user;
   }
 
-  create(dto: CreateUserDto) {
-    const newUser = {
-      id: this.users.length + 1,
-      ...dto,
-    };
+  async create(dto: CreateUserDto) {
+    const existing = await this.prisma.user.findUnique({
+      where: { email: dto.email },
+    });
 
-    this.users.push(newUser);
-    return newUser;
+    if (existing) throw new BadRequestException('Email sudah digunakan');
+
+    const hashedPassword = bcrypt.hashSync(dto.password, 10);
+
+    return this.prisma.user.create({
+      data: {
+        ...dto,
+        password: hashedPassword,
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+      },
+    });
   }
 
-  update(id: number, dto: CreateUserDto) {
-    const index = this.users.findIndex((user) => user.id === id);
-    if (index === -1)
-      throw new NotFoundException(`User dengan ID ${id} tidak ditemukan.`);
+  async update(id: number, dto: CreateUserDto) {
+    await this.findById(id);
 
-    const oldUser = this.users[index];
-    const updatedUser = {
-      ...oldUser,
-      ...dto,
-    };
-    this.users[index] = updatedUser;
-    return updatedUser;
+    return this.prisma.user.update({
+      where: { id },
+      data: dto,
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+      },
+    });
+  }
+
+  async delete(id: number) {
+    await this.findById(id);
+
+    await this.prisma.user.delete({
+      where: { id },
+    });
+
+    return { message: `User dengan ID ${id} berhasil dihapus` };
   }
 }
