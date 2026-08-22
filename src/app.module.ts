@@ -16,10 +16,8 @@ import { WinstonModule } from 'nest-winston';
 import * as winston from 'winston';
 import { PrismaModule } from './prisma/prisma.module';
 import { CacheModule } from '@nestjs/cache-manager';
+import { ProductModule } from './product/product.module';
 import KeyvRedis from '@keyv/redis';
-
-// host: configService.get<string>('REDIS_HOST', 'localhost'),
-//             port: configService.get<number>('REDIS_PORT', 6379),
 
 @Module({
   imports: [
@@ -53,6 +51,7 @@ import KeyvRedis from '@keyv/redis';
     }),
     UserModule,
     AuthModule,
+    ProductModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -26,6 +26,7 @@ async function bootstrap() {
     .addServer('https://api.belajar-nest.com', 'Production Server')
     .addTag('Auth', 'Endpoint untuk registrasi dan autentikasi')
     .addTag('Users', 'Endpoint untuk manajemen data user')
+    .addTag('Products', 'Endpoint untuk manajemen data produk')
     .addBearerAuth(
       {
         type: 'http',
